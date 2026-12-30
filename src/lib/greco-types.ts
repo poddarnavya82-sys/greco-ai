@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Json } from "@/integrations/supabase/types";
 
 export const KINDS = [
   "course",
@@ -94,7 +95,7 @@ export function readData<T>(schema: z.ZodType<T>, data: unknown): T {
 }
 
 export type CreationSummary = { id: string; kind: Kind; title: string; updatedAt: string };
-export type Creation = CreationSummary & { data: unknown; editable: boolean };
+export type Creation = CreationSummary & { data: Json; editable: boolean };
 
 export type ChatMessage = {
   id: string;

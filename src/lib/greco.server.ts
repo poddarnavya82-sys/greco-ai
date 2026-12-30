@@ -52,7 +52,7 @@ export async function listRooms(token: string, codes: string[]): Promise<Convers
     .order("updated_at", { ascending: false })
     .limit(50);
   if (own.error) throw new Error(own.error.message);
-  const rows = [...own.data];
+  const rows: ConvRow[] = [...own.data];
   if (codes.length > 0) {
     const joined = await supabaseAdmin
       .from("conversations")
@@ -221,7 +221,7 @@ export async function saveCreation(input: {
   }
   const { data, error } = await supabaseAdmin
     .from("creations")
-    .insert({ owner_token: input.token, kind: input.kind, title, data: input.data as Json })
+    .insert({ owner_token: input.token, kind: input.kind, title, data: input.data as { [key: string]: Json } })
     .select("id,kind,title,updated_at")
     .single();
   if (error) throw new Error(error.message);
@@ -237,7 +237,7 @@ export async function updateCreation(
   if (!isUuid(id)) return null;
   const res = await supabaseAdmin
     .from("creations")
-    .update({ title: title.trim() || "Untitled", data: data as Json, updated_at: new Date().toISOString() })
+    .update({ title: title.trim() || "Untitled", data: data as { [key: string]: Json }, updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("owner_token", token)
     .select("id,kind,title,updated_at")
