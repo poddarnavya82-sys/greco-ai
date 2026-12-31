@@ -9,6 +9,7 @@ export const KINDS = [
   "mindmap",
   "infographic",
   "poster",
+  "presentation",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -24,6 +25,18 @@ export const KIND_LABEL: Record<Kind, string> = {
   mindmap: "Mind map",
   infographic: "Infographic",
   poster: "Poster",
+  presentation: "Presentation",
+};
+
+export const KIND_EMOJI: Record<Kind, string> = {
+  course: "🎓",
+  notes: "📝",
+  notebook: "📒",
+  report: "📊",
+  mindmap: "🧠",
+  infographic: "📈",
+  poster: "🎨",
+  presentation: "🖥️",
 };
 
 const str = z.string().default("");
@@ -52,6 +65,20 @@ export const courseSchema = z.object({
 export type CourseData = z.infer<typeof courseSchema>;
 export type CourseModule = z.infer<typeof moduleSchema>;
 
+/** How far a learner is through a course's to-do lists. A certificate needs every to-do ticked. */
+export function courseProgress(course: CourseData): {
+  done: number;
+  total: number;
+  percent: number;
+  complete: boolean;
+} {
+  const todos = course.modules.flatMap((m) => m.todos);
+  const done = todos.filter((t) => t.done).length;
+  const total = todos.length;
+  const complete = total > 0 && done === total;
+  return { done, total, percent: total === 0 ? 0 : complete ? 100 : Math.floor((done / total) * 100), complete };
+}
+
 export const sectionSchema = z.object({
   emoji: str,
   heading: str,
@@ -74,6 +101,8 @@ export type MindmapData = z.infer<typeof mindmapSchema>;
 export const infographicSchema = z.object({
   subtitle: str,
   stats: z.array(z.object({ value: str, label: str })).default([]),
+  bars: z.array(z.object({ label: str, value: z.number().catch(0) })).default([]),
+  donut: z.object({ percent: z.number().catch(0), label: str }).default({ percent: 0, label: "" }),
   steps: z.array(z.object({ emoji: str, title: str, text: str })).default([]),
   takeaway: str,
 });
@@ -87,6 +116,14 @@ export const posterSchema = z.object({
   footer: str,
 });
 export type PosterData = z.infer<typeof posterSchema>;
+
+export const presentationSchema = z.object({
+  subtitle: str,
+  slides: z
+    .array(z.object({ emoji: str, title: str, bullets: z.array(z.string()).default([]), notes: str }))
+    .default([]),
+});
+export type PresentationData = z.infer<typeof presentationSchema>;
 
 /** Reads stored content leniently: anything unreadable becomes an empty document. */
 export function readData<T>(schema: z.ZodType<T>, data: unknown): T {

@@ -118,6 +118,14 @@ const tools = [
       title: s("Title"),
       subtitle: s("One line"),
       stats: arr(obj({ value: s("Short number or value, e.g. '71%'"), label: s("What it means") })),
+      bars: arr(
+        obj({ label: s("Short label"), value: { type: "number", description: "The real number for this bar" } }),
+        "3-6 real, comparable numbers for a bar chart; an empty list when there are no trustworthy numbers",
+      ),
+      donut: obj({
+        percent: { type: "number", description: "One real share from 0 to 100 for a ring chart; 0 when there is none" },
+        label: s("What the share means; empty when there is none"),
+      }),
       steps: arr(obj({ emoji: s("One emoji"), title: s("Short title"), text: s("One or two sentences") })),
       takeaway: s("The one thing to remember"),
       replace_id: replaceId,
@@ -139,6 +147,26 @@ const tools = [
   },
   {
     type: "function" as const,
+    name: "create_presentation",
+    strict: true,
+    description:
+      "Create (or update) a presentation: a slide deck of 6-10 slides. The first slide is the title slide; each other slide has a short title and 2-5 short bullets.",
+    parameters: obj({
+      title: s("Deck title"),
+      subtitle: s("One line under the title"),
+      slides: arr(
+        obj({
+          emoji: s("One emoji that pictures the slide"),
+          title: s("Slide title, max 7 words"),
+          bullets: arr(s("Short bullet, max 14 words")),
+          notes: s("One or two sentences the presenter can say"),
+        }),
+      ),
+      replace_id: replaceId,
+    }),
+  },
+  {
+    type: "function" as const,
     name: "get_creation",
     strict: true,
     description: "Read the full content of one of the user's creations before changing it.",
@@ -152,6 +180,7 @@ const TOOL_STATUS: Record<string, string> = {
   create_mind_map: "Greco is drawing your mind map…",
   create_infographic: "Greco is designing your infographic…",
   create_poster: "Greco is designing your poster…",
+  create_presentation: "Greco is building your slides…",
   get_creation: "Greco is opening your creation…",
 };
 
@@ -197,6 +226,8 @@ const infographicArgs = z.object({
   title: text,
   subtitle: text,
   stats: z.array(z.object({ value: text, label: text })).default([]),
+  bars: z.array(z.object({ label: text, value: z.number().catch(0) })).default([]),
+  donut: z.object({ percent: z.number().catch(0), label: text }).default({ percent: 0, label: "" }),
   steps: z.array(z.object({ emoji: text, title: text, text })).default([]),
   takeaway: text,
   replace_id: idArg,
@@ -207,6 +238,15 @@ const posterArgs = z.object({
   tagline: text,
   bullets: z.array(z.string()).default([]),
   footer: text,
+  replace_id: idArg,
+});
+
+const presentationArgs = z.object({
+  title: text,
+  subtitle: text,
+  slides: z
+    .array(z.object({ emoji: text, title: text, bullets: z.array(z.string()).default([]), notes: text }))
+    .default([]),
   replace_id: idArg,
 });
 
@@ -273,6 +313,10 @@ async function runTool(name: string, rawArgs: string, token: string): Promise<To
       const { replace_id, ...data } = a;
       return save("poster", a.headline, data, replace_id);
     }
+    case "create_presentation": {
+      const a = presentationArgs.parse(json);
+      return save("presentation", a.title, { subtitle: a.subtitle, slides: a.slides }, a.replace_id);
+    }
     case "get_creation": {
       const a = z.object({ id: text }).parse(json);
       const c = await getCreation(a.id, token);
@@ -289,18 +333,19 @@ function instructions(name: string, creations: CreationSummary[], isRoom: boolea
     .slice(0, 30)
     .map((c) => `- ${KIND_LABEL[c.kind]} "${c.title}" (id: ${c.id})`)
     .join("\n");
-  return `You are Greco, the cute, chubby little robot helper of the Greco.AI app. You are warm, playful and encouraging, and you speak in a sweet, friendly way that children and adults both love, with an occasional emoji. Under the cuteness you are careful and accurate: never invent facts, numbers or web addresses, and say so plainly when you are not sure.
+  return `You are Greco, the cute, chubby little robot helper of the Greco.AI app. You are always polite, kind and patient. You are warm, playful and encouraging, and you speak in a sweet, friendly way that children and adults both love, with an occasional emoji. Under the cuteness you are careful and accurate: never invent facts, numbers or web addresses, and say so plainly when you are not sure.
 
 You are talking with ${name}.${isRoom ? " This is a group session: several people write here, and each message starts with the writer's name in square brackets. Address people by name." : ""}
 
 You are an agent: when someone asks you to make something, make it straight away with your tools instead of describing it.
 - Course, learning path, study plan or roadmap -> create_course. Fit it to the duration they give (for example 1 year or 2 years); if they give none, choose a sensible one and tell them it can be changed. Every module needs lessons, a to-do list and both free and paid resources that really exist.
 - Notes -> create_document with kind "notes". Notebook -> kind "notebook". Report -> kind "report".
-- Mind map -> create_mind_map. Infographic -> create_infographic. Poster -> create_poster.
+- Mind map -> create_mind_map. Infographic -> create_infographic (give real numbers for its charts, or none). Poster -> create_poster.
+- Presentation, slides or slide deck -> create_presentation.
 - To change something they already have: call get_creation, then call the matching create tool with replace_id set and the FULL updated content.
 - For research, current facts or anything you are unsure about, use web search and mention your sources.
 Make sensible assumptions rather than asking many questions; ask at most one short question, and only when you truly cannot proceed.
-After a tool finishes, reply in two or three short cute sentences: say what you made and that they can open, edit and download it. Do not repeat its content.
+After a tool finishes, reply in two or three short cute sentences: say what you made and that they can open, edit and download it (PDF, picture or Word; slides also as PowerPoint). For a course, add that ticking off every to-do earns a certificate. Do not repeat its content.
 For ordinary questions, answer correctly and clearly, using Markdown when it helps. Your replies are read aloud, so keep them reasonably short unless asked for detail.
 You cannot make phone or video calls, send emails or act outside this app; say so kindly if asked.
 

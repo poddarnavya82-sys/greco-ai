@@ -220,18 +220,23 @@ h1, h2, h3 {
 @keyframes greco-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
 @keyframes greco-think { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
 @keyframes greco-jiggle { 0%, 100% { transform: scale(1) rotate(0); } 25% { transform: scale(1.06, 0.94) rotate(-3deg); } 60% { transform: scale(0.96, 1.05) rotate(3deg); } }
-.greco { animation: greco-float 3.6s ease-in-out infinite; }
-.greco svg * { transform-box: fill-box; transform-origin: center; }
-.greco-eye { animation: greco-blink 4.2s infinite; }
-.greco-antenna, .greco-belly { animation: greco-pulse 2s ease-in-out infinite; }
-.greco-arm-r { transform-origin: 10% 10% !important; }
-.greco:hover .greco-arm-r, .greco[data-mood="listening"] .greco-arm-r { animation: greco-wave 0.7s ease-in-out infinite; }
-.greco[data-mood="talking"] .greco-mouth { animation: greco-talk 0.32s ease-in-out infinite; }
-.greco[data-mood="thinking"] .greco-eye { animation: greco-think 1s ease-in-out infinite; }
-.greco[data-mood="thinking"] .greco-antenna { animation-duration: 0.5s; }
-.greco[data-mood="listening"] .greco-eye { transform: scale(1.2); animation: none; }
-.greco[data-jiggle="true"] svg { animation: greco-jiggle 0.5s ease-in-out; }
+@keyframes greco-ring { from { transform: scale(0.7); opacity: 0.8; } to { transform: scale(1.25); opacity: 0; } }
+@keyframes greco-bounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4%) scale(1.03, 0.97); } }
+@keyframes greco-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.greco { position: relative; animation: greco-float 3.6s ease-in-out infinite; }
+.greco img { transform-origin: 50% 90%; filter: drop-shadow(0 10px 18px oklch(0.1 0.04 162 / 55%)); }
+.greco[data-mood="talking"] img { animation: greco-bounce 0.38s ease-in-out infinite; }
+.greco[data-mood="thinking"] img { animation: greco-sway 1.1s ease-in-out infinite; }
+.greco[data-mood="listening"] img { transform: scale(1.06); }
+.greco[data-jiggle="true"] img { animation: greco-jiggle 0.5s ease-in-out; }
+.greco-ring { position: absolute; inset: 4%; border-radius: 9999px; border: 2px solid var(--primary); opacity: 0; pointer-events: none; }
+.greco[data-mood="listening"] .greco-ring, .greco[data-mood="talking"] .greco-ring { animation: greco-ring 1.3s ease-out infinite; }
+.greco[data-mood="listening"] .greco-ring + .greco-ring, .greco[data-mood="talking"] .greco-ring + .greco-ring { animation-delay: 0.65s; }
+
+/* Text boxes used while editing a creation */
+.greco-field { field-sizing: content; width: 100%; min-height: 1.9em; resize: none; border-radius: 0.6rem; border: 1px dashed color-mix(in oklab, currentColor 45%, transparent); background: color-mix(in oklab, currentColor 7%, transparent); padding: 0.2em 0.5em; outline: none; }
+.greco-field:focus { border-style: solid; }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowflake, .star, .greco, .greco svg, .greco svg * { animation: none !important; }
+  .snowflake, .star, .greco, .greco img, .greco-ring { animation: none !important; }
 }
