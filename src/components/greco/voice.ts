@@ -48,6 +48,34 @@ export function stopSpeaking() {
   if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
+let primed = false;
+/** Call from a tap: phones only let a page speak once a tap has started speech. */
+export function primeSpeech() {
+  if (primed || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  primed = true;
+  const quiet = new SpeechSynthesisUtterance(".");
+  quiet.volume = 0;
+  window.speechSynthesis.speak(quiet);
+}
+
+/** Splits text into short pieces: browsers cut off one long spoken piece. */
+export function speechChunks(clean: string, max = 220): string[] {
+  const chunks: string[] = [];
+  let current = "";
+  for (const sentence of clean.match(/[^.!?\u0964]+[.!?\u0964]*\s*/g) ?? [clean]) {
+    for (let i = 0; i < sentence.length; i += max) {
+      const part = sentence.slice(i, i + max);
+      if (current && current.length + part.length > max) {
+        chunks.push(current.trim());
+        current = "";
+      }
+      current += part;
+    }
+  }
+  if (current.trim()) chunks.push(current.trim());
+  return chunks;
+}
+
 /** Reads text aloud in a boy or girl voice. Returns false when this browser cannot speak. */
 export function speak(text: string, kind: VoiceKind, onStart: () => void, onEnd: () => void): boolean {
   if (!("speechSynthesis" in window)) return false;
@@ -61,18 +89,29 @@ export function speak(text: string, kind: VoiceKind, onStart: () => void, onEnd:
   const pool = inLang.length > 0 ? inLang : voices;
   const match = pool.find((v) => (kind === "girl" ? GIRL : BOY).test(v.name));
   const voice = match ?? pool.find((v) => !(kind === "girl" ? BOY : GIRL).test(v.name)) ?? pool[0];
-  const utterance = new SpeechSynthesisUtterance(clean);
-  if (voice) {
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-  }
-  // When the device has no voice of that kind, the pitch still tells the two apart.
-  utterance.pitch = kind === "girl" ? (match ? 1.2 : 1.6) : match ? 0.9 : 0.6;
-  utterance.rate = 1;
-  utterance.onstart = onStart;
-  utterance.onend = onEnd;
-  utterance.onerror = onEnd;
-  synth.speak(utterance);
+  const chunks = speechChunks(clean);
+  let ended = false;
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    onEnd();
+  };
+  chunks.forEach((chunk, i) => {
+    const utterance = new SpeechSynthesisUtterance(chunk);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = lang === "hi" ? "hi-IN" : "en-US";
+    }
+    // When the device has no voice of that kind, the pitch still tells the two apart.
+    utterance.pitch = kind === "girl" ? (match ? 1.2 : 1.6) : match ? 0.9 : 0.6;
+    utterance.rate = 1;
+    if (i === 0) utterance.onstart = onStart;
+    if (i === chunks.length - 1) utterance.onend = finish;
+    utterance.onerror = finish;
+    synth.speak(utterance);
+  });
   return true;
 }
 

@@ -51,6 +51,13 @@ export const getMessagesFn = createServerFn({ method: "POST" })
     return listMessages(conv.id);
   });
 
+export const getConversationFn = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ token, id: z.string() }).parse(d))
+  .handler(async ({ data }) => {
+    const conv = await getAccessibleConversation(data.id, data.token);
+    return conv ? { id: conv.id, title: conv.title, roomCode: conv.room_code } : null;
+  });
+
 export const postMessageFn = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z

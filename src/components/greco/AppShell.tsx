@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { History, LibraryBig, MessageCircle, Users } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,10 +22,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="h-9 w-10 shrink-0">
                   <Robot className="pointer-events-none h-full w-full" />
                 </span>
-                <span className="truncate font-display text-xl font-extrabold tracking-tight">
+                <span className="truncate font-display text-lg sm:text-xl font-extrabold tracking-tight">
                   Greco<span className="text-primary">.AI</span>
                 </span>
               </Link>
+              <nav aria-label="Main" className="ml-auto flex shrink-0 items-center gap-0.5">
+                {NAV.map(({ to, label, Icon }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    aria-label={label}
+                    activeOptions={{ exact: to === "/" }}
+                    activeProps={{ className: "bg-primary text-primary-foreground" }}
+                    inactiveProps={{ className: "hover:bg-secondary" }}
+                    className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold transition-colors"
+                  >
+                    <Icon className="size-5" aria-hidden />
+                    <span className="hidden sm:inline">{label}</span>
+                  </Link>
+                ))}
+              </nav>
             </div>
           </header>
           <main className="min-h-0 flex-1">{ready ? children : null}</main>
@@ -33,6 +50,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+const NAV = [
+  { to: "/", label: "Chat", Icon: MessageCircle },
+  { to: "/library", label: "Library", Icon: LibraryBig },
+  { to: "/history", label: "History", Icon: History },
+  { to: "/groups", label: "Groups", Icon: Users },
+] as const;
 
 function Welcome() {
   const { setName } = useIdentity();
