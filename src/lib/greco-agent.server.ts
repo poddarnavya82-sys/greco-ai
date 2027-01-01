@@ -17,7 +17,8 @@ import {
   type Kind,
 } from "./greco-types";
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
 
 type JsonSchema = Record<string, unknown>;
 const s = (description: string): JsonSchema => ({ type: "STRING", description });
