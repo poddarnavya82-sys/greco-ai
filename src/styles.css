@@ -228,7 +228,11 @@ h1, h2, h3 {
 .greco[data-mood="talking"] img { animation: greco-bounce 0.38s ease-in-out infinite; }
 .greco[data-mood="thinking"] img { animation: greco-sway 1.1s ease-in-out infinite; }
 .greco[data-mood="listening"] img { transform: scale(1.06); }
-.greco[data-jiggle="true"] img { animation: greco-jiggle 0.5s ease-in-out; }
+@keyframes greco-no { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-10deg); } 40% { transform: rotate(9deg); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } }
+.greco[data-react="body"] img, .greco[data-react="heart"] img, .greco[data-react="antenna"] img { animation: greco-jiggle 0.5s ease-in-out; }
+.greco[data-react="nose"] img { animation: greco-no 0.8s ease-in-out; }
+.greco-blush { position: absolute; left: 50%; top: 40%; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 9999px; background: radial-gradient(circle, var(--blush) 0%, transparent 70%); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.greco[data-react="nose"] .greco-blush { opacity: 1; }
 .greco-ring { position: absolute; inset: 4%; border-radius: 9999px; border: 2px solid var(--primary); opacity: 0; pointer-events: none; }
 .greco[data-mood="listening"] .greco-ring, .greco[data-mood="talking"] .greco-ring { animation: greco-ring 1.3s ease-out infinite; }
 .greco[data-mood="listening"] .greco-ring + .greco-ring, .greco[data-mood="talking"] .greco-ring + .greco-ring { animation-delay: 0.65s; }

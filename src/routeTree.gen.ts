@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiListenRouteImport } from './routes/api/listen'
+import { Route as ApiSpeakRouteImport } from './routes/api/speak'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as LibraryIdRouteImport } from './routes/library.$id'
 
@@ -36,6 +38,16 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiListenRoute = ApiListenRouteImport.update({
+  id: '/api/listen',
+  path: '/api/listen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSpeakRoute = ApiSpeakRouteImport.update({
+  id: '/api/speak',
+  path: '/api/speak',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LibraryIndexRoute = LibraryIndexRouteImport.update({
   id: '/library/',
   path: '/library/',
@@ -52,6 +64,8 @@ export interface FileRoutesByFullPath {
   '/groups': typeof GroupsRoute
   '/history': typeof HistoryRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/listen': typeof ApiListenRoute
+  '/api/speak': typeof ApiSpeakRoute
   '/library/$id': typeof LibraryIdRoute
   '/library/': typeof LibraryIndexRoute
 }
@@ -60,6 +74,8 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsRoute
   '/history': typeof HistoryRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/listen': typeof ApiListenRoute
+  '/api/speak': typeof ApiSpeakRoute
   '/library/$id': typeof LibraryIdRoute
   '/library': typeof LibraryIndexRoute
 }
@@ -69,21 +85,40 @@ export interface FileRoutesById {
   '/groups': typeof GroupsRoute
   '/history': typeof HistoryRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/listen': typeof ApiListenRoute
+  '/api/speak': typeof ApiSpeakRoute
   '/library/$id': typeof LibraryIdRoute
   '/library/': typeof LibraryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/groups' | '/history' | '/api/chat' | '/library/$id' | '/library/'
+    | '/'
+    | '/groups'
+    | '/history'
+    | '/api/chat'
+    | '/api/listen'
+    | '/api/speak'
+    | '/library/$id'
+    | '/library/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/groups' | '/history' | '/api/chat' | '/library/$id' | '/library'
+  to:
+    | '/'
+    | '/groups'
+    | '/history'
+    | '/api/chat'
+    | '/api/listen'
+    | '/api/speak'
+    | '/library/$id'
+    | '/library'
   id:
     | '__root__'
     | '/'
     | '/groups'
     | '/history'
     | '/api/chat'
+    | '/api/listen'
+    | '/api/speak'
     | '/library/$id'
     | '/library/'
   fileRoutesById: FileRoutesById
@@ -93,6 +128,8 @@ export interface RootRouteChildren {
   GroupsRoute: typeof GroupsRoute
   HistoryRoute: typeof HistoryRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiListenRoute: typeof ApiListenRoute
+  ApiSpeakRoute: typeof ApiSpeakRoute
   LibraryIdRoute: typeof LibraryIdRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
 }
@@ -127,6 +164,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/listen': {
+      id: '/api/listen'
+      path: '/api/listen'
+      fullPath: '/api/listen'
+      preLoaderRoute: typeof ApiListenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/speak': {
+      id: '/api/speak'
+      path: '/api/speak'
+      fullPath: '/api/speak'
+      preLoaderRoute: typeof ApiSpeakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/library/': {
       id: '/library/'
       path: '/library'
@@ -149,6 +200,8 @@ const rootRouteChildren: RootRouteChildren = {
   GroupsRoute: GroupsRoute,
   HistoryRoute: HistoryRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiListenRoute: ApiListenRoute,
+  ApiSpeakRoute: ApiSpeakRoute,
   LibraryIdRoute: LibraryIdRoute,
   LibraryIndexRoute: LibraryIndexRoute,
 }
